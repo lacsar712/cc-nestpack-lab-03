@@ -1,0 +1,22 @@
+name: cc-nestpack-lab-nestpack-03
+services:
+  nestpack:
+    build: ./backend
+    container_name: cc-nestpack-lab-nestpack-03
+    ports: ["15502:15500"]
+    volumes:
+      - nestpack_sqlite:/data
+      - ./frontend:/app/frontend:ro
+    environment:
+      NESTPACK_DATA: /data
+      NESTPACK_PORT: "15500"
+      PYTHONPATH: /app/backend
+      LAB_FRONTEND: /app/frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:15500/login', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+volumes:
+  nestpack_sqlite:

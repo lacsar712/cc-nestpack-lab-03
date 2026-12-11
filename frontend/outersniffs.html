@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>嵌套展开对抗台 · 外层嗅探</title>
+  <link rel="stylesheet" href="/static/css/nestpack.css" />
+</head>
+<body class="np-shell">
+  <main class="np-main">
+    <header class="np-head">
+      <h1>外层嗅探</h1>
+      <p class="muted">包册登记 → 外层嗅探 → 嵌套展开 → 深度闸 → 内层对象核验 → 展开对抗报告 → 封存放行</p>
+      <p id="session-banner" class="muted">加载会话…</p>
+    </header>
+    <div id="flash-bar" class="flash hidden"></div>
+    <section class="card">
+      <div class="card-head"><h2>在册数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="data-table"></div>
+    </section>
+    <section class="card">
+      <h2>本步写入</h2>
+      <form id="action-form" class="grid-form" data-write-only>
+        <label>嗅探号<input name="sniff_no" type="text" required /></label>
+        <label>包代号<input name="pack_code" type="text" required /></label>
+        <label>外层类型<input name="outer_type" type="text" required /></label>
+        <label>闭合标记<input name="closed_flag" type="text" required /></label>
+        <label>状态<input name="status" type="text" required /></label>
+        <label>备注<input name="note" type="text"  /></label>
+        <button type="submit" data-write-only>提交写入</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>本步汇总</h2>
+      <pre id="summary-box" class="mono"></pre>
+    </section>
+    <section class="card">
+      <h2>联读</h2>
+      <div class="row">
+        <label>引用键<input id="cross-ref" placeholder="包代号或单号" /></label>
+        <button type="button" id="btn-cross">联读</button>
+      </div>
+      <pre id="cross-out" class="mono"></pre>
+      <div id="readiness-box" class="muted" style="margin-top:10px"></div>
+    </section>
+
+
+    <section class="card">
+      <h2>试档探测</h2>
+      <p class="muted">把 NEST1 试档贴成十六进制。本页动作：嗅探外层容器。</p>
+      <div class="row">
+        <label style="flex:1">十六进制<textarea id="probe-hex" rows="4" placeholder="NEST1 嵌套容器十六进制"></textarea></label>
+      </div>
+      <div class="row">
+        <label>允许深度<input id="max-depth" type="number" value="3" /></label>
+        <button type="button" id="btn-probe">嗅探外层容器</button>
+      </div>
+      <pre id="probe-out" class="mono"></pre>
+    </section>
+    <section class="card">
+      <h2>阻断队列</h2>
+      <div id="triage-hint" class="muted">加载中…</div>
+    </section>
+  </main>
+  <aside class="np-drawer">
+    <span class="brand">嵌套展开对抗台</span>
+    <span class="hint">右侧苔绿抽屉</span>
+    <a href="/packs.html">包册登记</a>
+<a href="/outersniffs.html">外层嗅探</a>
+<a href="/nestjobs.html">嵌套展开</a>
+<a href="/depthgates.html">深度闸</a>
+<a href="/inners.html">内层对象核验</a>
+<a href="/reports.html">展开对抗报告</a>
+<a href="/seals.html">封存放行</a>
+    <button type="button" id="btn-logout">退出</button>
+  </aside>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/pages/outersniffs.js"></script>
+</body>
+</html>

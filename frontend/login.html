@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>嵌套展开对抗台 · 登录</title>
+  <link rel="stylesheet" href="/static/css/nestpack.css" />
+</head>
+<body class="login-wrap">
+  <main class="login-card">
+    <h1>嵌套展开对抗台</h1>
+    <p class="muted">登录后进入包册登记。值班写口账号 admin，密码 123456。观察账号 observer 使用同一密码，只能看不能改。</p>
+    <p class="muted">包册登记 → 外层嗅探 → 嵌套展开 → 深度闸 → 内层对象核验 → 展开对抗报告 → 封存放行</p>
+    <form id="login-form">
+      <label>账号<input name="username" value="admin" autocomplete="username" required /></label>
+      <label>密码<input name="password" type="password" value="123456" autocomplete="current-password" required /></label>
+      <button type="submit">登录</button>
+    </form>
+    <p id="login-error" class="flash hidden"></p>
+  </main>
+  <script src="/static/js/common.js"></script>
+  <script>
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await NP.api("POST", "/api/login", { username: fd.get("username"), password: fd.get("password") });
+        location.href = "/packs.html";
+      } catch (ex) {
+        const err = document.getElementById("login-error");
+        err.textContent = String(ex.message || ex);
+        err.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

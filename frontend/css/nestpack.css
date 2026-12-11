@@ -1,0 +1,96 @@
+/* 嵌套展开对抗台 · 右侧苔绿抽屉 */
+:root {
+  --bg: #0b1f1c;
+  --panel: #12302b;
+  --ink: #e7f7f2;
+  --muted: #8fb8ad;
+  --line: #1f5a4d;
+  --teal: #2dd4bf;
+  --teal-d: #0f766e;
+  --danger: #f0a090;
+}
+* { box-sizing: border-box; }
+body.np-shell {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 252px;
+  min-height: 100vh;
+  background: radial-gradient(circle at 14% 0%, #1a4d44, var(--bg) 48%);
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.np-main { padding: 22px 26px 40px; max-width: 1080px; }
+.np-head h1 { margin: 0 0 6px; color: var(--teal); font-size: 1.6rem; }
+.muted { color: var(--muted); }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 14px 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+input, button, select, textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0a1815;
+  color: var(--ink);
+}
+button { cursor: pointer; background: var(--teal); color: #042f2e; border: none; font-weight: 700; }
+.np-drawer {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow: auto;
+  padding: 18px 12px 28px;
+  background: linear-gradient(180deg, #14534a 0%, #0b221e 100%);
+  border-left: 4px solid var(--teal);
+  box-shadow: -10px 0 28px rgba(0, 0, 0, .35);
+}
+.np-drawer .brand { display: block; font-weight: 800; color: var(--teal); margin-bottom: 8px; letter-spacing: .04em; }
+.np-drawer .hint { display: block; color: var(--muted); font-size: .78rem; margin-bottom: 12px; }
+.np-drawer a {
+  display: block;
+  padding: 8px 10px;
+  margin: 4px 0;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.np-drawer a.active, .np-drawer a:hover { background: var(--teal); color: #042f2e; font-weight: 700; }
+.np-drawer button { width: 100%; margin-top: 12px; }
+.flash { padding: 10px 12px; border-radius: 8px; margin: 8px 0; background: #16443c; }
+.flash.err { background: #6b2a22; color: #fee2e2; }
+.flash.hidden, .hidden { display: none; }
+.mono { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; font-size: .88rem; }
+.row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #1a4d44; font-size: .82rem; margin-right: 6px; }
+.chip.warn { background: #7f1d1d; color: #fecaca; }
+.chip.ok { background: #14532d; color: #bbf7d0; }
+.login-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 20%, #2dd4bf, #0f766e 42%, #0b1f1c);
+}
+.login-card {
+  width: min(440px, 92vw);
+  background: var(--panel);
+  padding: 28px;
+  border-radius: 16px;
+  border: 2px solid var(--teal);
+}
+.login-card h1 { margin-top: 0; color: var(--teal); }
+@media (max-width: 860px) {
+  body.np-shell { grid-template-columns: minmax(0, 1fr) 176px; }
+  .np-main { padding: 14px 12px 28px; }
+  .np-drawer a { font-size: .82rem; padding: 7px 8px; }
+}
