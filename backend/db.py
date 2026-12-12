@@ -120,14 +120,19 @@ def data_dir() -> Path:
 def connect() -> sqlite3.Connection:
     folder = data_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(folder / "nestpack.sqlite3")
+    conn = sqlite3.connect(folder / "nestpack.sqlite3", timeout=30)
     conn.row_factory = sqlite3.Row
+    # 并发压测下写口互斥等待，宁可排队也不掉单报错
+    conn.execute("PRAGMA busy_timeout=8000")
     return conn
 
 
 def ensure_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # WAL：热修与压测期间读写不互堵
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
         conn.commit()
 
 

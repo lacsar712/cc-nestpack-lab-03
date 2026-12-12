@@ -7,6 +7,7 @@
     NP.renderTable(document.getElementById("data-table"), rows.items || [], ['id', 'status', 'gate_no', 'brief']);
     const sum = await NP.get(api + "/summary");
     document.getElementById("summary-box").textContent = JSON.stringify(sum, null, 2);
+    await NP.loadGateView(document.getElementById("gate-view"));
   }
   function bind() {
     NP.wireChrome();
@@ -21,7 +22,20 @@
         NP.flash(title + "已写入", false);
         e.target.reset();
         await refresh();
-      } catch (ex) { NP.flash(ex, true); }
+      } catch (ex) { NP.flash(ex, true); refresh().catch(() => {}); }
+    };
+    const pf = document.getElementById("params-form");
+    if (pf) pf.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const fd = new FormData(e.target);
+        const body = {};
+        fd.forEach((v, k) => { if (v !== "") body[k] = v; });
+        await NP.post("/api/depthgates/set", body);
+        NP.flash("闸值改参已生效", false);
+        e.target.reset();
+        await refresh();
+      } catch (ex) { NP.flash(ex, true); refresh().catch(() => {}); }
     };
     document.getElementById("btn-cross").onclick = async () => {
       try {

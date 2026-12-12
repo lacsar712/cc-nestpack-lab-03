@@ -70,6 +70,24 @@ window.NP = {
       '<div class="chip ' + (c.ok ? "ok" : "warn") + '">' + c.title + "：" + (c.ok ? "可继续" : "阻断") + '</div> <span class="muted">' + c.detail + "</span><br/>"
     ).join("");
   },
+  renderGateView(el, data) {
+    if (!el) return;
+    const items = (data && data.items) || [];
+    const head = data && data.policy ? '<p class="muted">' + data.policy + "</p>" : "";
+    if (!items.length) { el.innerHTML = head + '<p class="muted">暂无闸值记录</p>'; return; }
+    el.innerHTML = head + "<table><thead><tr>" +
+      ["闸号", "作业", "作业状态", "嗅探号", "现行允许深度", "实测深度", "闸态"].map((h) => "<th>" + h + "</th>").join("") +
+      "</tr></thead><tbody>" + items.map((it) =>
+        "<tr><td>" + it.gate_no + "</td><td>" + it.job_no + "</td><td>" + NP.chipForStatus(it.job_status) +
+        "</td><td>" + (it.sniff_no || "") + "</td><td>" + it.max_depth + "</td><td>" + it.measured_depth + "</td><td>" +
+        (it.locked ? '<span class="chip warn">展开中禁改</span>' : '<span class="chip ok">可改参</span>') +
+        "</td></tr>").join("") + "</tbody></table>";
+  },
+  async loadGateView(el) {
+    if (!el) return;
+    const data = await this.get("/api/depthgates/effective");
+    this.renderGateView(el, data);
+  },
   async get(url) {
     const r = await fetch(url, { credentials: "same-origin", headers: this.headers() });
     if (r.status === 401) { this.setToken(""); location.href = "/login"; throw new Error("未登录"); }

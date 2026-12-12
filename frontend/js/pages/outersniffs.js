@@ -7,6 +7,7 @@
     NP.renderTable(document.getElementById("data-table"), rows.items || [], ['id', 'status', 'sniff_no', 'brief']);
     const sum = await NP.get(api + "/summary");
     document.getElementById("summary-box").textContent = JSON.stringify(sum, null, 2);
+    await NP.loadGateView(document.getElementById("gate-view"));
   }
   function bind() {
     NP.wireChrome();

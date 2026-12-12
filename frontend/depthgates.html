@@ -31,6 +31,20 @@
       </form>
     </section>
     <section class="card">
+      <h2>闸值改参</h2>
+      <p class="muted">运行期闸值锁定：关联拆包作业仍在展开中时，允许深度保持开跑原值，改参提交一律驳回（展开中禁改）；作业完结后改参才生效。</p>
+      <form id="params-form" class="grid-form" data-write-only>
+        <label>闸号<input name="gate_no" type="text" required /></label>
+        <label>允许深度<input name="max_depth" type="number" required /></label>
+        <label>实测深度<input name="measured_depth" type="number" /></label>
+        <button type="submit" data-write-only>提交改参</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>现行闸值</h2>
+      <div id="gate-view">加载中…</div>
+    </section>
+    <section class="card">
       <h2>本步汇总</h2>
       <pre id="summary-box" class="mono"></pre>
     </section>

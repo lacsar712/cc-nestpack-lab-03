@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.depth_gate_service import LOCK_HINT, gate_map_by_job
 from services.policy import validate_status
 
 TABLE = "outer_sniffs"
@@ -13,12 +14,43 @@ FIELDS = ['sniff_no', 'pack_code', 'outer_type', 'closed_flag']
 NUMERIC = []
 
 
+def _jobs_by_sniff() -> dict[str, dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute("SELECT * FROM nest_jobs ORDER BY id DESC LIMIT 500").fetchall()
+    out: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        key = str(row["sniff_no"] or "")
+        if key and key not in out:
+            out[key] = dict(row)
+    return out
+
+
+def _with_gate(item: dict[str, Any], jobs: dict[str, dict[str, Any]], gates: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    job = jobs.get(str(item.get("sniff_no") or ""))
+    gate = gates.get(str(job.get("job_no") or "")) if job else None
+    item["job_no"] = str(job.get("job_no") or "") if job else ""
+    if gate:
+        item["gate_no"] = gate.get("gate_no")
+        item["gate_max_depth"] = gate.get("max_depth")
+        item["gate_locked"] = bool(gate.get("locked"))
+        item["gate_hint"] = gate.get("lock_hint") or ""
+    else:
+        item["gate_no"] = ""
+        item["gate_max_depth"] = ""
+        item["gate_locked"] = False
+        item["gate_hint"] = ""
+    return item
+
+
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute("SELECT * FROM " + TABLE + " ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    jobs = _jobs_by_sniff()
+    gates = gate_map_by_job()
     out = []
     for row in rows:
         item = dict(row)
+        _with_gate(item, jobs, gates)
         item["brief"] = brief_line(item)
         out.append(item)
     return out
@@ -30,13 +62,19 @@ def get_item(item_id: int) -> dict[str, Any] | None:
     if not row:
         return None
     item = dict(row)
+    _with_gate(item, _jobs_by_sniff(), gate_map_by_job())
     item["brief"] = brief_line(item)
     return item
 
 
 def brief_line(row: dict[str, Any]) -> str:
     data = {k: row.get(k, "") for k in ['sniff_no', 'pack_code', 'outer_type', 'closed_flag', 'status']}
-    return "嗅探{sniff_no} 包{pack_code} 类型{outer_type} 闭合{closed_flag} 状态{status}".format(**data)
+    line = "嗅探{sniff_no} 包{pack_code} 类型{outer_type} 闭合{closed_flag} 状态{status}".format(**data)
+    if row.get("gate_no"):
+        line += " · 作业" + str(row.get("job_no")) + " 闸" + str(row.get("gate_no")) + "允许" + str(row.get("gate_max_depth"))
+        if row.get("gate_locked"):
+            line += " · " + LOCK_HINT
+    return line
 
 
 def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:

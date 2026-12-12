@@ -177,6 +177,35 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes(result) + (None, None, None)
         return json_bytes({"error": "未知嵌套动作"}, 404) + (None, None, None)
 
+    if path == "/api/depthgates/set" and method == "POST":
+        try:
+            user = require_write(req)
+        except PermissionError as exc:
+            return json_bytes({"error": str(exc)}, 403) + (None, None, None)
+        from services import depth_gate_service as dgs
+        try:
+            item = dgs.set_params(
+                (body or {}).get("gate_no"),
+                (body or {}).get("max_depth"),
+                user["username"],
+                measured_depth=(body or {}).get("measured_depth"),
+            )
+        except dgs.GateLockedError as exc:
+            return json_bytes(
+                {"error": str(exc), "locked": True, "hint": dgs.LOCK_HINT, "item": exc.current},
+                409,
+            ) + (None, None, None)
+        except ValueError as exc:
+            return json_bytes({"error": str(exc)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+    if path == "/api/depthgates/effective" and method == "GET":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        from services import depth_gate_service as dgs
+        return json_bytes(dgs.effective_view()) + (None, None, None)
+
     from services import API_MAP
     for slug, mod_name in API_MAP.items():
         base = "/api/" + slug
@@ -203,6 +232,11 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             try:
                 item = svc.create_item(body or {}, user["username"])
             except ValueError as exc:
+                if getattr(exc, "locked", False):
+                    return json_bytes(
+                        {"error": str(exc), "locked": True, "item": getattr(exc, "current", {})},
+                        409,
+                    ) + (None, None, None)
                 return json_bytes({"error": str(exc)}, 400) + (None, None, None)
             return json_bytes({"item": item}) + (None, None, None)
         if path.startswith(base + "/") and path.endswith("/status") and method == "POST":

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.depth_gate_service import LOCK_HINT, gate_map_by_job
 from services.policy import validate_status
 
 TABLE = "nest_jobs"
@@ -13,12 +14,29 @@ FIELDS = ['job_no', 'sniff_no', 'claimed_depth', 'inner_count']
 NUMERIC = ['claimed_depth', 'inner_count']
 
 
+def _with_gate(item: dict[str, Any], gates: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    gate = gates.get(str(item.get("job_no") or ""))
+    if gate:
+        item["gate_no"] = gate.get("gate_no")
+        item["gate_max_depth"] = gate.get("max_depth")
+        item["gate_locked"] = bool(gate.get("locked"))
+        item["gate_hint"] = gate.get("lock_hint") or ""
+    else:
+        item["gate_no"] = ""
+        item["gate_max_depth"] = ""
+        item["gate_locked"] = False
+        item["gate_hint"] = ""
+    return item
+
+
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute("SELECT * FROM " + TABLE + " ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    gates = gate_map_by_job()
     out = []
     for row in rows:
         item = dict(row)
+        _with_gate(item, gates)
         item["brief"] = brief_line(item)
         out.append(item)
     return out
@@ -30,13 +48,19 @@ def get_item(item_id: int) -> dict[str, Any] | None:
     if not row:
         return None
     item = dict(row)
+    _with_gate(item, gate_map_by_job())
     item["brief"] = brief_line(item)
     return item
 
 
 def brief_line(row: dict[str, Any]) -> str:
     data = {k: row.get(k, "") for k in ['job_no', 'sniff_no', 'claimed_depth', 'inner_count', 'status']}
-    return "作业{job_no} 嗅探{sniff_no} 深度{claimed_depth} 内层{inner_count} 状态{status}".format(**data)
+    line = "作业{job_no} 嗅探{sniff_no} 深度{claimed_depth} 内层{inner_count} 状态{status}".format(**data)
+    if row.get("gate_no"):
+        line += " · 闸" + str(row.get("gate_no")) + "允许" + str(row.get("gate_max_depth"))
+        if row.get("gate_locked"):
+            line += " · " + LOCK_HINT
+    return line
 
 
 def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
